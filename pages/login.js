@@ -16,7 +16,6 @@ export default function Login() {
     e.preventDefault();
     setLoading(true);
     setMessage("");
-
     try {
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/users/login`, {
         method: "POST",
@@ -43,6 +42,24 @@ export default function Login() {
       setLoading(false);
     }
   };
+  const handleGoogleLogin = () => {
+    const googleAuthUrl = 'https://accounts.google.com/o/oauth2/v2/auth';
+    const redirectUri = `${window.location.origin}/auth/google/callback`;
+    
+    const params = {
+      client_id: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
+      redirect_uri: redirectUri,
+      response_type: 'code',
+      scope: 'openid profile email',
+      access_type: 'offline',
+      prompt: 'consent',
+    };
+
+    const urlParams = new URLSearchParams(params).toString();
+    window.location.href = `${googleAuthUrl}?${urlParams}`;
+  };
+
+
 
   return (
     <>
@@ -54,6 +71,7 @@ export default function Login() {
         <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
         <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet" />
         <link rel="stylesheet" href="/styles/auth.css" />
+        <script src="https://accounts.google.com/gsi/client" async defer></script>
       </Head>
 
       <div className="auth-section">
@@ -148,8 +166,8 @@ export default function Login() {
                       </Link>
                     </div>
 
-                    <button 
-                      type="submit" 
+                    <button
+                      type="submit"
                       className="btn btn-primary btn-custom w-100 mb-3"
                       disabled={loading}
                     >
@@ -178,14 +196,16 @@ export default function Login() {
                     </div>
 
                     <div className="social-login">
-                      <button type="button" className="btn btn-social btn-google">
-                        <i className="fab fa-google me-2"></i>
-                        Google
-                      </button>
-                      <button type="button" className="btn btn-social btn-github">
-                        <i className="fab fa-github me-2"></i>
-                        GitHub
-                      </button>
+                      <div className="divider"><span>or continue with</span></div>
+                      <div className="text-center">
+                        <button
+                          type="button"
+                          className="btn btn-social btn-google"
+                          onClick={handleGoogleLogin}
+                        >
+                          <i className="fab fa-google me-2"></i> Sign in with Google
+                        </button>
+                      </div>
                     </div>
                   </form>
 
